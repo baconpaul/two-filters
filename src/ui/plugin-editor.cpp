@@ -33,6 +33,7 @@
 #include "steplfo-panel.h"
 #include "envfollower-panel.h"
 #include "about-screen.h"
+#include "pauls-music-menu.h"
 
 namespace baconpaul::twofilters::ui
 {
@@ -815,6 +816,8 @@ void PluginEditor::showPresetPopup()
               });
     p.addItem("Get the Source", []()
               { juce::URL("https://github.com/baconpaul/two-filters/").launchInDefaultBrowser(); });
+    p.addSeparator();
+    addPaulsMusicMenu(p);
     p.addSeparator();
     p.addItem("About Two Filters",
               [w = juce::Component::SafePointer(this)]()
