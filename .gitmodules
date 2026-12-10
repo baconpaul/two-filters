@@ -27,7 +27,7 @@
 	url = https://github.com/free-audio/clap-helpers
 [submodule "libs/JUCE"]
 	path = libs/JUCE
-	url = https://github.com/juce-framework/JUCE
+	url = https://github.com/surge-synthesizer/JUCE
 [submodule "libs/MTS-ESP"]
 	path = libs/MTS-ESP
 	url = https://github.com/ODDSound/MTS-ESP
