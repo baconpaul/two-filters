@@ -18,6 +18,7 @@
 #include <sstream>
 #include <fstream>
 #include <cstring>
+#include <iostream>
 #include "sst/plugininfra/paths.h"
 
 #include "sst/plugininfra/strnatcmp.h"
@@ -40,14 +41,39 @@ void nameAndMarkClean(Patch &patch, const std::string &name)
     strncpy(patch.name, name.c_str(), 255);
     patch.dirty = false;
 }
+
+// no home directory (a service with no HOME and no account): keep user data in a temp folder
+fs::path noHomeFolder(const char *why)
+{
+    static const fs::path folder = [why]
+    {
+        auto f = sst::plugininfra::paths::createTemporaryDirectory("Two Filters");
+        std::cerr << "Two Filters: " << why << ". Keeping user data in " << f.u8string()
+                  << " until it is cleared." << std::endl;
+        return f;
+    }();
+    return folder;
+}
+
+fs::path documentsFolder()
+{
+    try
+    {
+        return sst::plugininfra::paths::bestDocumentsVendorFolderPathFor("BaconPaul",
+                                                                         "Two Filters");
+    }
+    catch (const std::runtime_error &e)
+    {
+        return noHomeFolder(e.what());
+    }
+}
 } // namespace
 
 PresetManager::PresetManager(const clap_host_t *ch) : clapHost(ch)
 {
     try
     {
-        userPath =
-            sst::plugininfra::paths::bestDocumentsVendorFolderPathFor("BaconPaul", "Two Filters");
+        userPath = documentsFolder();
         if (clapHost)
             fs::create_directories(userPath);
         userPatchesPath = userPath / "Patches";
